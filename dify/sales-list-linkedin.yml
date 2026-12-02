@@ -1,0 +1,551 @@
+app:
+  description: ''
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  icon_type: emoji
+  mode: workflow
+  name: Dify× Linkedin ワークフロー
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: bowenliang123/md_exporter:3.6.9@3f027d63e80b44d5d5a9f706871afaef37905b8f8a89a2d152dc530211a8acb1
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: idanvilenski/brightdata:0.1.0@70a92c2f3b90eeb225c3f350560d1112a6461c64126ee4eee25ac0d7572da03c
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/openai:0.3.8@592c8252795b5f75807de2d609a03196ed02596b409f7642b4a07548c7ff57ef
+    version: null
+kind: app
+version: 0.6.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        attachment_image_file_size_limit: 2
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        file_upload_limit: 50
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: tool
+      id: 1777159165525-source-1777159923126-target
+      source: '1777159165525'
+      sourceHandle: source
+      target: '1777159923126'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: code
+      id: 1777159923126-source-1777479014344-target
+      source: '1777159923126'
+      sourceHandle: source
+      target: '1777479014344'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: llm
+      id: 1777479014344-source-1777480439689-target
+      source: '1777479014344'
+      sourceHandle: source
+      target: '1777480439689'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: tool
+      id: 1777480439689-source-1777480981894-target
+      source: '1777480439689'
+      sourceHandle: source
+      target: '1777480981894'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: end
+      id: 1777480981894-source-1777481555398-target
+      source: '1777480981894'
+      sourceHandle: source
+      target: '1777481555398'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        selected: false
+        title: ユーザー入力
+        type: start
+        variables:
+        - default: ''
+          hint: ''
+          label: 業種・業界
+          max_length: 50
+          options: []
+          placeholder: ''
+          required: true
+          type: text-input
+          variable: industry
+        - default: '"人事部長" OR "CHRO" OR "人材開発" OR "研修担当" OR "DX推進"'
+          hint: ''
+          label: ターゲット役職
+          max_length: 200
+          options: []
+          placeholder: ''
+          required: true
+          type: paragraph
+          variable: role
+        - default: 日本
+          hint: ''
+          label: 対象地域
+          max_length: 50
+          options: []
+          placeholder: ''
+          required: true
+          type: text-input
+          variable: region
+      height: 161
+      id: '1777159165525'
+      position:
+        x: 80
+        y: 282
+      positionAbsolute:
+        x: 80
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The search query to execute
+            ja_JP: The search query to execute
+            pt_BR: The search query to execute
+            zh_Hans: 要执行的搜索查询
+          label:
+            en_US: Search Query
+            ja_JP: Search Query
+            pt_BR: Search Query
+            zh_Hans: 搜索查询
+          llm_description: The search terms or question to search for. Should be a
+            clear, specific query.
+          max: null
+          min: null
+          name: query
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: google
+          form: form
+          human_description:
+            en_US: Which search engine to use
+            ja_JP: Which search engine to use
+            pt_BR: Which search engine to use
+            zh_Hans: 使用哪个搜索引擎
+          label:
+            en_US: Search Engine
+            ja_JP: Search Engine
+            pt_BR: Search Engine
+            zh_Hans: 搜索引擎
+          llm_description: The search engine to use. Choose 'google' for most comprehensive
+            results, 'bing' for Microsoft-focused results, or 'yandex' for Russian/Eastern
+            European focused results.
+          max: null
+          min: null
+          name: search_engine
+          options:
+          - icon: ''
+            label:
+              en_US: Google
+              ja_JP: Google
+              pt_BR: Google
+              zh_Hans: Google
+            value: google
+          - icon: ''
+            label:
+              en_US: Bing
+              ja_JP: Bing
+              pt_BR: Bing
+              zh_Hans: Bing
+            value: bing
+          - icon: ''
+            label:
+              en_US: Yandex
+              ja_JP: Yandex
+              pt_BR: Yandex
+              zh_Hans: Yandex
+            value: yandex
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        params:
+          query: ''
+          search_engine: ''
+        plugin_id: idanvilenski/brightdata
+        plugin_unique_identifier: idanvilenski/brightdata:0.1.0@70a92c2f3b90eeb225c3f350560d1112a6461c64126ee4eee25ac0d7572da03c
+        provider_icon: https://cloud.dify.ai/console/api/workspaces/current/plugin/icon?tenant_id=e0c26dc7-6705-4455-aa66-dccb3d7d8abb&filename=84b4b0d6d889f4cf04ec1ae9bd64a9b4ad5adfc195b2099c5a661a8654ce189e.svg
+        provider_id: idanvilenski/brightdata/brightdata
+        provider_name: idanvilenski/brightdata/brightdata
+        provider_type: builtin
+        selected: false
+        title: Search Engine
+        tool_configurations:
+          search_engine:
+            type: constant
+            value: google
+        tool_description: Scrape search results from Google, Bing or Yandex. Returns
+          SERP results in markdown.
+        tool_label: Search Engine
+        tool_name: search_engine
+        tool_node_version: '2'
+        tool_parameters:
+          query:
+            type: mixed
+            value: site:linkedin.com/in/ {{#1777159165525.role#}} {{#1777159165525.industry#}}
+              {{#1777159165525.region#}}
+        type: tool
+      height: 88
+      id: '1777159923126'
+      position:
+        x: 370.7381867929371
+        y: 303
+      positionAbsolute:
+        x: 370.7381867929371
+        y: 303
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        code: "import re\n\ndef main(arg1: str) -> dict:\n    pattern = r'https?://(?:[a-z]{2,3}\\\
+          .)?linkedin\\.com/in/[^\\s\\)\"\\'\\]<>]+'\n    urls = re.findall(pattern,\
+          \ arg1)\n    \n    cleaned = []\n    for url in urls:\n        url = url.rstrip('.,;:)』]')\n\
+          \        cleaned.append(url)\n    \n    unique_urls = list(dict.fromkeys(cleaned))\n\
+          \    limited_urls = unique_urls[:20]\n    \n    return {\n        \"urls\"\
+          : limited_urls,\n        \"count\": len(limited_urls)\n    }"
+        code_language: python3
+        outputs:
+          count:
+            children: null
+            type: number
+          urls:
+            children: null
+            type: array[string]
+        selected: false
+        title: コード実行
+        type: code
+        variables:
+        - value_selector:
+          - '1777159923126'
+          - text
+          value_type: string
+          variable: arg1
+      height: 52
+      id: '1777479014344'
+      position:
+        x: 648.9411206856129
+        y: 303
+      positionAbsolute:
+        x: 648.9411206856129
+        y: 303
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt_template:
+        - id: 18f0beb7-66d9-4ffd-9b15-ba18fb05f259
+          role: system
+          text: "あなたはAI×企業研修サービスの営業アナリストです。\n以下のGoogle検索結果（LinkedInプロフィール一覧）から、\n\
+            当社の「AI活用研修」を導入する可能性の高い人物を抽出して、\n営業リストとしてMarkdown表形式で出力してください。\n\n【高スコアの条件】\n\
+            - 人事/人材開発/DX推進/教育研修部門の管理職以上\n- 従業員500名以上の企業\n- プロフィールに「人材育成」「リスキリング」「DX」「AI」「研修」\n\
+            \  などのキーワードがある\n\n【出力ルール】\n1. 必ず以下の正確な形式のMarkdown表のみを出力する\n2. 表以外の文章（前置き、まとめ、コメント）は一切書かない\n\
+            3. URLは検索結果に出現したものをそのまま使用する\n4. スコアは1〜5の整数（5が最も有望）\n5. 検索結果に実在しない人物・URLは絶対に出力しない\
+            \ 6. 検索結果に十分な情報がない場合は、その旨を1行だけ書いて表は空でも良い\n\n【出力フォーマット】\n| 氏名 | 企業 | 役職\
+            \ | スコア | 理由 | 提案フック | URL |\n|---|---|---|---|---|---|---|\n| 山田太郎 |\
+            \ 〇〇製造 | 人事部長 | 5 | 大企業の人事責任者 | 全社員向けAIリテラシー研修 | https://... |\n| 佐藤花子\
+            \ | △△工業 | 教育研修担当 | 4 | 研修部門の現役担当 | 管理職向けAI活用ワークショップ | https://... |"
+        - id: c750c6dd-d13f-4787-a931-26709d6a2d6c
+          role: user
+          text: 【Google検索結果】{{#1777159923126.text#}}
+        selected: false
+        title: LLM
+        type: llm
+        vision:
+          enabled: false
+      height: 88
+      id: '1777480439689'
+      position:
+        x: 923.3977319214526
+        y: 303
+      positionAbsolute:
+        x: 923.3977319214526
+        y: 303
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: 'Input text of single or multiple Markdown tables, with worksheets
+              supported. All the heading texts (eg. #, ##) will be used as worksheet
+              names in order.'
+            ja_JP: 'Input text of single or multiple Markdown tables, with worksheets
+              supported. All the heading texts (eg. #, ##) will be used as worksheet
+              names in order.'
+            pt_BR: 'Input text of single or multiple Markdown tables, with worksheets
+              supported. All the heading texts (eg. #, ##) will be used as worksheet
+              names in order.'
+            zh_Hans: '单个或多个 Markdown 表格的文本输入，支持工作表。所有标题文本（例如 #, ##）将依次用作工作表名称。'
+          label:
+            en_US: Markdown table text
+            ja_JP: Markdown table text
+            pt_BR: Markdown table text
+            zh_Hans: Markdown 表格文本
+          llm_description: ''
+          max: null
+          min: null
+          name: md_text
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: 'true'
+          form: form
+          human_description:
+            en_US: Convert cell values into text type to void decimal precision loss
+              in display
+            ja_JP: Convert cell values into text type to void decimal precision loss
+              in display
+            pt_BR: Convert cell values into text type to void decimal precision loss
+              in display
+            zh_Hans: 转换单元格值为文本类型，避免显示时的小数精度丢失
+          label:
+            en_US: Enforce text type
+            ja_JP: Enforce text type
+            pt_BR: Enforce text type
+            zh_Hans: 强制单元格值为文本类型
+          llm_description: Whether to convert cell values into string type, default
+            to "true"
+          max: null
+          min: null
+          name: force_text_value
+          options:
+          - icon: ''
+            label:
+              en_US: 'Yes'
+              ja_JP: 'Yes'
+              pt_BR: 'Yes'
+              zh_Hans: 是
+            value: 'true'
+          - icon: ''
+            label:
+              en_US: 'No'
+              ja_JP: 'No'
+              pt_BR: 'No'
+              zh_Hans: 否
+            value: 'false'
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Optional custom output file name, and the filename suffix is not
+              required.
+            ja_JP: Optional custom output file name, and the filename suffix is not
+              required.
+            pt_BR: Optional custom output file name, and the filename suffix is not
+              required.
+            zh_Hans: 可选的自定义输出文件名，后缀名无需指定
+          label:
+            en_US: Output Filename
+            ja_JP: Output Filename
+            pt_BR: Output Filename
+            zh_Hans: 输出文件名
+          llm_description: ''
+          max: null
+          min: null
+          name: output_filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        params:
+          force_text_value: ''
+          md_text: ''
+          output_filename: ''
+        plugin_id: bowenliang123/md_exporter
+        plugin_unique_identifier: bowenliang123/md_exporter:3.6.9@3f027d63e80b44d5d5a9f706871afaef37905b8f8a89a2d152dc530211a8acb1
+        provider_icon: https://cloud.dify.ai/console/api/workspaces/current/plugin/icon?tenant_id=e0c26dc7-6705-4455-aa66-dccb3d7d8abb&filename=94713265c9473c3bd2bc8b0dd0794ad40955b7431610243bbd00ab02dae281cf.png
+        provider_id: bowenliang123/md_exporter/md_exporter
+        provider_name: bowenliang123/md_exporter/md_exporter
+        provider_type: builtin
+        selected: false
+        title: Markdown tables ⮕ XLSX
+        tool_configurations:
+          force_text_value:
+            type: constant
+            value: 'true'
+        tool_description: Generate XLSX file from Markdown tables
+        tool_label: Markdown tables ⮕ XLSX
+        tool_name: md_to_xlsx
+        tool_node_version: '2'
+        tool_parameters:
+          md_text:
+            type: mixed
+            value: '{{#1777480439689.text#}}
+
+              '
+          output_filename:
+            type: mixed
+            value: linkedin_sales_list.xlsx
+        type: tool
+      height: 88
+      id: '1777480981894'
+      position:
+        x: 1205.3575330937224
+        y: 303
+      positionAbsolute:
+        x: 1205.3575330937224
+        y: 303
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        outputs:
+        - value_selector:
+          - '1777480981894'
+          - files
+          value_type: array[file]
+          variable: excel_file
+        selected: false
+        title: 出力
+        type: end
+      height: 88
+      id: '1777481555398'
+      position:
+        x: 1508.8641796954255
+        y: 303
+      positionAbsolute:
+        x: 1508.8641796954255
+        y: 303
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    viewport:
+      x: 31.719790238518954
+      y: 30.17679292139246
+      zoom: 0.6265179062951056
+  rag_pipeline_variables: []
