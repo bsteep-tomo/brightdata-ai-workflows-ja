@@ -1,0 +1,95 @@
+{
+  "name": "AIで営業リストを作る｜Bright Data SERP API × n8n（LinkedIn検索）",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "営業リスト作成（Bright Data × n8n）",
+        "formDescription": "条件を入れると、Google検索結果からLinkedInのプロフィール候補を集めて一覧にします。公開情報のみを対象にしてください。",
+        "formFields": {
+          "values": [
+            { "fieldLabel": "職種・役職（例：マーケティング部長）", "requiredField": true },
+            { "fieldLabel": "業種（例：SaaS）", "requiredField": true },
+            { "fieldLabel": "地域（例：東京）" },
+            { "fieldLabel": "取得ページ数（1ページ約10件）", "fieldType": "number" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1",
+      "name": "条件を入力（フォーム）",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [0, 0],
+      "webhookId": "bsteep-sales-list"
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $input.first().json;\nconst role = f['職種・役職（例：マーケティング部長）'] || '';\nconst ind = f['業種（例：SaaS）'] || '';\nconst area = f['地域（例：東京）'] || '';\nconst pages = Math.min(Math.max(parseInt(f['取得ページ数（1ページ約10件）'] || 1, 10), 1), 5);\nconst q = `site:linkedin.com/in ${role} ${ind} ${area}`.trim();\nreturn Array.from({length: pages}, (_, i) => ({ json: { query: q, start: i * 10,\n  url: `https://www.google.com/search?q=${encodeURIComponent(q)}&hl=ja&gl=jp&start=${i*10}&brd_json=1` } }));"
+      },
+      "id": "a2",
+      "name": "検索クエリを作る",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.brightdata.com/request",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ zone: 'YOUR_SERP_ZONE', url: $json.url, format: 'raw' }) }}",
+        "options": { "batching": { "batch": { "batchSize": 1, "batchInterval": 1000 } } }
+      },
+      "id": "a3",
+      "name": "Bright Data SERP APIで検索",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 0],
+      "notes": "認証：Header Auth（Name: Authorization / Value: Bearer あなたのAPIキー）。zone はご自身のSERP APIゾーン名に変更してください。"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = [];\nconst seen = new Set();\nfor (const item of $input.all()) {\n  let d = item.json;\n  if (typeof d.data === 'string') { try { d = JSON.parse(d.data); } catch(e) {} }\n  const org = d.organic || [];\n  for (const r of org) {\n    const link = r.link || r.url || '';\n    if (!/linkedin\\.com\\/in\\//.test(link) || seen.has(link)) continue;\n    seen.add(link);\n    const title = (r.title || '').replace(/ \\| LinkedIn$/,'');\n    const [name, ...rest] = title.split(/ - | – /);\n    rows.push({ json: { 名前: (name||'').trim(), 肩書き・会社: rest.join(' - ').trim(), 説明: r.description || '', URL: link, 取得日: new Date().toISOString().slice(0,10) } });\n  }\n}\nreturn rows.length ? rows : [{ json: { メッセージ: '該当なし。条件を変えて再実行してください。' } }];"
+      },
+      "id": "a4",
+      "name": "LinkedInの候補を抜き出す",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 0]
+    },
+    {
+      "parameters": {
+        "operation": "toFile",
+        "fileFormat": "xlsx",
+        "options": { "fileName": "営業リスト.xlsx", "sheetName": "営業リスト" }
+      },
+      "id": "a5",
+      "name": "Excelに出力",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [960, 0]
+    },
+    {
+      "parameters": {
+        "content": "## AIで営業リストを作る（Bright Data × n8n）\n\n1. Bright Data のアカウントを作成し、SERP API のゾーンを作る\n   https://get.brightdata.com/74rkxh （アフィリエイトリンク）\n2. 「Bright Data SERP APIで検索」ノードの認証に Header Auth を作成\n   Name: `Authorization` / Value: `Bearer <APIキー>`\n3. 同ノードの `zone` をご自身のゾーン名に変更\n4. フォームから条件を入れて実行 → Excel がダウンロードされます\n\n公開情報のみを対象にし、各サービスの利用規約を確認してください。\n解説記事（Dify版）：https://note.com/famous_ram5407/n/n765875757ccb\nサンプル集：https://github.com/bsteep-tomo/brightdata-ai-workflows-ja",
+        "height": 420,
+        "width": 440
+      },
+      "id": "a6",
+      "name": "使い方メモ",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [0, -480]
+    }
+  ],
+  "connections": {
+    "条件を入力（フォーム）": { "main": [[{ "node": "検索クエリを作る", "type": "main", "index": 0 }]] },
+    "検索クエリを作る": { "main": [[{ "node": "Bright Data SERP APIで検索", "type": "main", "index": 0 }]] },
+    "Bright Data SERP APIで検索": { "main": [[{ "node": "LinkedInの候補を抜き出す", "type": "main", "index": 0 }]] },
+    "LinkedInの候補を抜き出す": { "main": [[{ "node": "Excelに出力", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
